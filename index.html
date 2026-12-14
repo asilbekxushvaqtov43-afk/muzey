@@ -24,16 +24,19 @@ header b{font-size:18px}header div{font-size:13px}
 #panel input{font:16px system-ui;padding:8px 12px;border-radius:12px}
 #fun{position:absolute;right:16px;bottom:116px;display:flex;flex-direction:column;gap:8px}
 #fun button{width:46px;height:46px;border-radius:50%;border:1px solid #fff6;background:#0008;font-size:20px;cursor:pointer}
+#lift{position:absolute;left:0;right:0;bottom:170px;display:flex;justify-content:center;gap:8px}
+#lift button{width:48px;height:48px;border-radius:50%;border:2px solid #ffd166;background:#000a;color:var(--fg);font-size:18px;font-weight:700;cursor:pointer}
 #view{overflow:auto;position:absolute;inset:0;background:#160d18f2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
 #view img{max-width:100%;max-height:45%;min-height:0;border:8px solid #d9a441;box-sizing:border-box}
 #view button{border:1px solid var(--accent);background:none;color:var(--fg);border-radius:20px;padding:10px 20px;font-size:15px;cursor:pointer}
 </style>
 <canvas id="c" aria-label="Muzey zali"></canvas>
-<header><b>SenUchun muzeyi</b><div id="hint">Joystik bilan yuring, ekranni surib atrofga qarang</div></header>
+<header><b>SenUchun muzeyi</b><div id="hint">Joystik bilan yuring. To'rdagi oltin lift yuqoriga olib chiqadi</div></header>
 <div id="top"><button id="musicBtn">🎵 Musiqa</button><button id="menuBtn">☰ Menyu</button><div id="menu" hidden><button id="dayBtn">🎉 Maxsus kun</button><button id="hallBtn"></button><button id="petBtn"></button><button id="giftBtn">🎁 Sovg'a yashirish</button><button id="wearBtn">👗 Kiyim</button><button id="skyBtn">🌙 Kecha / kunduz</button><button id="testBtn">Sinov: hammasini ochish</button></div></div>
 <div id="joy" aria-label="Joystik"><div id="knob"></div></div>
 <button id="act" hidden></button>
 <div id="fun"><button data-a="hug" aria-label="Quchoqlash">💞</button><button data-a="dance" aria-label="Raqs">💃</button><button data-a="rose" aria-label="Gul sovg'a qilish">🌹</button></div>
+<div id="lift" aria-label="Lift qavatlari" hidden><button data-f="0">1</button><button data-f="1">2</button><button data-f="2">3</button><button data-f="3">4</button></div>
 <div id="view" hidden><img id="big" alt="Xotira rasmi"><audio id="voice" controls></audio><button id="rec">🎙️ Ovoz yozish</button><button id="voiceFile">Ovozli fayl tanlash</button><button id="change">Rasmni almashtirish</button><button id="close">Muzeyga qaytish</button></div>
 <div id="panel" hidden><p id="ptext"></p><textarea id="ptArea" maxlength="500" placeholder="Unga atab yozing..." aria-label="Sovg'a xati"></textarea><input type="date" id="ptDate" aria-label="Sana"><button id="hide">Saqlash</button><button id="pclose">Yopish</button></div>
 <input type="file" id="afile" accept="audio/*" hidden>
@@ -49,14 +52,14 @@ ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
 ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.15;
 const scene=new T.Scene();scene.background=new T.Color('#2b1b2e');
 const cam=new T.PerspectiveCamera(60,1,.1,200);
-const HX=26,HZ=40,HY=18;
+const HX=26,HZ=40,HY=34,FLOORS=4;
 const UP=8,GAL=7,ST=14,SB=30; // 2-qavat balandligi, ayvon eni, zina tepasi va pasti
 
 const hemi=new T.HemisphereLight('#fff3e4','#5a4048',.55);scene.add(hemi);
-const sun=new T.DirectionalLight('#ffe8c8',.55);sun.position.set(12,44,18);sun.castShadow=true;
+const sun=new T.DirectionalLight('#ffe8c8',.55);sun.position.set(12,60,18);sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0005;
-Object.assign(sun.shadow.camera,{left:-50,right:50,top:50,bottom:-50,near:1,far:110});scene.add(sun);
-[-24,0,24].forEach(z=>{const l=new T.PointLight('#ffc878',.65,48,1.5);l.position.set(0,HY-2.6,z);scene.add(l)});
+Object.assign(sun.shadow.camera,{left:-50,right:50,top:50,bottom:-50,near:1,far:140});scene.add(sun);
+[-24,0,24].forEach(z=>{const l=new T.PointLight('#ffc878',.65,48,1.5);l.position.set(0,13,z);scene.add(l)});
 
 const mat=(c,rough=.75,metal=0)=>new T.MeshStandardMaterial({color:c,roughness:rough,metalness:metal});
 function add(geo,m,x,y,z,p){const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;(p||scene).add(o);return o}
@@ -155,6 +158,17 @@ function rail(x1,z1,y1,x2,z2,y2){
 });
 box((HX-GAL)*2,.4,GAL,WOOD,0,UP-.2,-HZ+GAL/2);
 rail(-(HX-GAL),-HZ+GAL,UP,HX-GAL,-HZ+GAL,UP);
+// 3- va 4-qavat
+for(let k=2;k<FLOORS;k++){
+  const y=UP*k;
+  [-1,1].forEach(s=>{const edge=s*(HX-GAL);box(GAL,.4,ST+HZ,WOOD,s*(HX-GAL/2),y-.2,(ST-HZ)/2);rail(edge,-HZ+GAL,y,edge,ST,y);rail(edge,ST,y,s*HX,ST,y)});
+  box((HX-GAL)*2,.4,GAL,WOOD,0,y-.2,-HZ+GAL/2);rail(-(HX-GAL),-HZ+GAL,y,HX-GAL,-HZ+GAL,y);
+}
+[-1,1].forEach(s=>[-30,-18,-6,6].forEach(z=>add(new T.CylinderGeometry(.3,.3,UP*(FLOORS-2),12),mat(CREAM),s*(HX-GAL),UP*FLOORS/2,z)));
+// lift: hamma qavatga olib chiqadi
+const LIFT={x:0,z:-36};
+[-1.7,1.7].forEach(dx=>[-1.7,1.7].forEach(dz=>box(.15,UP*(FLOORS-1)+4,.15,GOLD,LIFT.x+dx,(UP*(FLOORS-1)+4)/2,LIFT.z+dz)));
+const cabin=box(3.2,.15,3.2,GOLD,LIFT.x,.08,LIFT.z);
 // favvora
 add(new T.CylinderGeometry(3,3.2,.9,32),mat(CREAM,.3),0,.45,-20);
 add(new T.CylinderGeometry(2.6,2.6,.1,32),mat('#5ec8e8',.1,.3),0,.92,-20);
@@ -233,13 +247,13 @@ const signMesh=add(new T.PlaneGeometry(14,2.6),new T.MeshBasicMaterial({map:sign
 
 // ramkalar: har qavatda chap 6, o'ng 6, to'rdagi devorda 4
 const places=[];
-[0,UP].forEach(y=>{
+[0,UP,UP*2,UP*3].forEach(y=>{
   [-30,-22,-14,-6,2,10].forEach(z=>places.push([-HX,z,Math.PI/2,y]));
   [-30,-22,-14,-6,2,10].forEach(z=>places.push([HX,z,-Math.PI/2,y]));
   [-12,-4,4,12].forEach(x=>places.push([x,-HZ,0,y]));
 });
 // eski saqlangan rasmlar o'z joyida qoladi
-const keyOf=(h,i)=>i<16?h*16+i:32+h*16+(i-16);
+const keyOf=(h,i)=>i<16?h*16+i:i<32?32+h*16+(i-16):64+h*32+(i-32);
 const empty=canvasTex(256,320,g=>{g.fillStyle='#fff4ee';g.fillRect(0,0,256,320);g.fillStyle='#b9778a';g.textAlign='center';g.font='80px system-ui';g.fillText('+',128,160);g.font='28px system-ui';g.fillText("Rasm qo'ying",128,220)});
 const glowT=canvasTex(128,128,g=>{const r=g.createRadialGradient(64,30,4,64,64,64);r.addColorStop(0,'rgba(255,230,180,.55)');r.addColorStop(1,'rgba(255,230,180,0)');g.fillStyle=r;g.fillRect(0,0,128,128)});
 const frames=places.map(([x,z,r,y],i)=>{
@@ -391,7 +405,7 @@ $('petBtn').onclick=()=>{
   try{localStorage.setItem('muzeyPet',petType)}catch(e){}
   labels();
 };
-$('testBtn').onclick=()=>{refs=5;labels()};
+$('testBtn').onclick=()=>{refs=5;labels();setFloors(FLOORS)};
 labels();
 
 // sevgi daraxti: ikkalangiz javob bergan har bir kun uchun bitta gul (bot ?flowers=N yuboradi)
@@ -434,8 +448,9 @@ const sparks=Array.from({length:3},(_,n)=>{const g=new T.Group();party.add(g);g.
 // shu nuqtada pol balandligi; null bo'lsa o'tib bo'lmaydi
 function heightAt(x,z,y){
   const side=Math.abs(x)>HX-GAL;
+  if(floors<2&&side&&z>ST&&z<SB)return null; // zina yopiq
   if(side&&z>ST&&z<SB){const h=UP*(SB-z)/(SB-ST);return Math.abs(h-y)<1.2?h:null}
-  if(y>UP-1.2)return (side&&z<=ST)||z<-HZ+GAL?UP:null;
+  if(y>UP-1.2)return (side&&z<=ST)||z<-HZ+GAL?Math.round(y/UP)*UP:null;
   return y<1.2?0:null;
 }
 function moveTo(p,nx,nz){
@@ -475,9 +490,9 @@ const hearts=[[5,30,0],[-12,24,0],[15,-4,0],[-20,-24,0],[6,-33,0],[-4,8,0],[22,-
   return {g,x,y,z,got:false};
 });
 function take(i){
-  const h=hearts[i];if(!h||h.got)return;h.got=true;h.g.visible=false;
-  const n=hearts.filter(h=>h.got).length;
-  $('hint').textContent=n<hearts.length?`❤️ Yuraklar: ${n} / ${hearts.length}`:"🎉 Hamma yurakni yig'dingiz! Sizlar zo'r juftliksiz ❤️";
+  const h=hearts[i];if(!h||h.got||h.y>=UP*floors)return;h.got=true;h.g.visible=false;
+  const open_=hearts.filter(h=>h.y<UP*floors),n=open_.filter(h=>h.got).length;
+  $('hint').textContent=n<open_.length?`❤️ Yuraklar: ${n} / ${open_.length}`:"🎉 Hamma yurakni yig'dingiz! Sizlar zo'r juftliksiz ❤️";
 }
 // panda harakatlari
 const acts=new Map();
@@ -525,6 +540,19 @@ function playPiano(){
   playing=true;const tune=[392,440,523,659,587,523,440,523,659,784,880,784,659,587,523];
   tune.forEach((f,i)=>setTimeout(()=>{note(f,.9,.14);if(i%3===0)note(f/2,1.2,.08);if(i===tune.length-1)playing=false},i*330));
 }
+let ride=null;
+document.querySelectorAll('#lift button').forEach(b=>b.onclick=()=>{if(Number(b.dataset.f)>=floors){$('hint').textContent=TEASE[floors];return}ride=UP*Number(b.dataset.f);joyEnd()});
+function lift(dt){
+  const p=me.g.position,inside=Math.hypot(p.x-LIFT.x,p.z-LIFT.z)<2;
+  if(ride!==null){
+    p.x=LIFT.x;p.z=LIFT.z;
+    const d=ride-p.y;p.y+=Math.sign(d)*Math.min(Math.abs(d),9*dt);
+    if(p.y===ride||Math.abs(ride-p.y)<.01){p.y=ride;ride=null;trail.length=0;cats.forEach(k=>k.g.position.set(p.x+1,p.y,p.z+.8));$('hint').textContent=`${Math.round(p.y/UP)+1}-qavat`}
+    cabin.position.y=p.y+.08;
+  }else if(inside)cabin.position.y=p.y+.08;
+  $('lift').hidden=!inside||ride!==null;
+  document.querySelectorAll('#lift button').forEach(b=>{const t=Number(b.dataset.f)>=floors?'🔒':String(Number(b.dataset.f)+1);if(b.textContent!==t)b.textContent=t});
+}
 function extras(now,dt){
   const p=me.g.position;
   hearts.forEach((h,i)=>{
@@ -539,6 +567,144 @@ function extras(now,dt){
   petals.forEach((o,i)=>{o.position.y-=dt*(.7+i%3*.3);o.position.x+=Math.sin(now/700+i)*dt;if(o.position.y<0)o.position.y=9});
   fish.forEach(f=>{const a=now/1600+f.k;f.g.position.set(f.cx+Math.sin(a)*3.8,f.y+Math.sin(a*3)*.15,-HZ+1);f.g.rotation.y=Math.cos(a)>0?0:Math.PI});
 }
+
+// zalda sayr qiladigan 4 ta hayvoncha: koala, pingvin, qo'zichoq, yo'lbarscha
+function animal(type,x,z){
+  const g=new T.Group(),body=new T.Group();g.add(body);
+  const part=(m,px,py,pz,sx,sy,sz,p=body)=>{const o=add(smooth,m[0],px,py,pz,p);o.scale.set(sx,sy,sz);m[1].forEach((sm,i)=>{const h=add(smooth,sm,0,0,0,o);h.scale.setScalar(1+(i+1)*.035);h.castShadow=false});return o};
+  const white=coat('oq','#fff6ea','#fff6ea',0);
+  const main={koala:()=>coat('koala','#9a9ea8','#9a9ea8',0),penguin:()=>coat('pingvin','#20242e','#20242e',0),lamb:()=>coat('qozi','#f7f1e6','#f7f1e6',0),tiger:()=>coat('yolbars','#ef8a24','#2a1606',8)}[type]();
+  const face=type==='lamb'?coat('yuz','#d9b9a0','#d9b9a0',0):main;
+  const eyes=(y,z,dx)=>[-1,1].forEach(s=>{gloss('#1a0d06',s*dx,y,z,.055,.062,.03,body);gloss('#ffffff',s*dx+.018,y+.024,z+.03,.015,.015,.006,body)});
+  const limb=(px,py,pz,build)=>{const q=new T.Group();q.position.set(px,py,pz);body.add(q);build(q);return q};
+  let legs,arms;
+  if(type==='penguin'){
+    part(main,0,.68,0,.38,.56,.34);part(white,0,.62,.13,.29,.45,.25);part(main,0,1.27,.04,.29,.27,.27);
+    [-1,1].forEach(s=>part(white,s*.11,1.29,.23,.11,.13,.08));eyes(1.32,.315,.11);
+    const beak=add(new T.ConeGeometry(.09,.24,16),mat('#ff9d1e',.35),0,1.21,.39,body);beak.rotation.x=Math.PI/2;
+    legs=[-1,1].map(s=>limb(s*.16,.2,.03,q=>{orb('#ff9d1e',0,-.15,.12,.13,.045,.22,q)}));
+    arms=[-1,1].map(s=>limb(s*.37,.98,0,q=>{part(main,s*.04,-.25,0,.07,.34,.16,q).rotation.z=s*.25}));
+  }else{
+    const big=type==='lamb';
+    part(main,0,.6,-.05,.32,.31,.44);part(white,0,.55,.2,.22,.23,.2);
+    if(big)for(let i=0;i<14;i++){const a=i*2.4,y=1-2*(i+.5)/14,r=Math.sqrt(1-y*y);part(main,Math.cos(a)*r*.27,.64+y*.22,-.05+Math.sin(a)*r*.36,.15,.15,.15)}
+    part(face,0,1.04,.36,.31,.28,.28);
+    if(type==='koala'){
+      [-1,1].forEach(s=>{part(main,s*.33,1.29,.31,.19,.19,.11);part(white,s*.33,1.28,.39,.11,.11,.05)});
+      part(white,0,.93,.58,.15,.1,.09);gloss('#17141a',0,1.01,.665,.085,.12,.06,body);
+    }else if(type==='tiger'){
+      [-1,1].forEach(s=>{part(main,s*.21,1.3,.32,.11,.11,.07);gloss('#f7a8b4',s*.21,1.29,.395,.055,.055,.02,body);part(white,s*.085,.94,.6,.11,.08,.09)});
+      gloss('#e8798f',0,.995,.7,.05,.034,.03,body);
+      [-1,1].forEach(s=>[-.03,.02].forEach((d,i)=>{box(.24,.006,.006,'#f4efe6',s*.27,.94+d,.66,body).rotation.z=s*(i?-.18:.18)}));
+    }else{
+      [-1,1].forEach(s=>{part(face,s*.36,1.07,.32,.17,.07,.09).rotation.z=-s*.45});
+      for(let i=0;i<5;i++)part(main,(i-2)*.11,1.29-Math.abs(i-2)*.03,.36,.11,.1,.12);
+      part(face,0,.93,.58,.14,.11,.1);gloss('#6b3f3a',0,.96,.685,.045,.028,.02,body);
+    }
+    eyes(1.09,.62,.125);
+    const leg=(px,pz)=>limb(px,.44,pz,q=>{part(big?face:main,0,-.17,0,.1,.22,.11,q);if(big)orb('#4a352c',0,-.36,.02,.1,.07,.12,q);else part(white,0,-.36,.045,.1,.068,.13,q)});
+    legs=[leg(-.18,.24),leg(.18,.24)];arms=[leg(-.18,-.3),leg(.18,-.3)];
+    if(type==='tiger')for(let i=0;i<7;i++)part(main,0,.62+i*.085,-.46-Math.sin(i*.5)*.17,.065,.085,.065);
+    else part(big?main:white,0,.66,-.48,.11,.11,.09);
+  }
+  g.position.set(x,0,z);scene.add(g);
+  return {g,body,legs,arms,step:0,swing:0,home:{x,z},goal:{x,z},wait:0};
+}
+// botdan olingan hayvonchalargina chiqadi; sinov sahifasida hammasi ko'rinadi
+const bought=new URLSearchParams(location.search).get('animals');
+const zoo=[['koala',-6,26],['penguin',6,-12],['lamb',-7,14],['tiger',7,27]].filter(a=>bought===null||bought.split(',').includes(a[0])).map(a=>animal(...a));
+function roam(now,dt){
+  const p=me.g.position;
+  zoo.forEach(a=>{
+    const q=a.g.position,near_=p.y<1&&Math.hypot(p.x-q.x,p.z-q.z)<3.2;
+    if(now>a.wait){a.wait=now+3000+Math.random()*4000;a.goal={x:a.home.x+Math.random()*10-5,z:a.home.z+Math.random()*10-5}}
+    // panda yaqinlashsa to'xtab, unga qaraydi
+    const dx=(near_?p.x:a.goal.x)-q.x,dz=(near_?p.z:a.goal.z)-q.z,d=Math.hypot(dx,dz);
+    if(near_){walk(a,0,0,0,dt);const t=Math.atan2(dx,dz)-a.g.rotation.y;a.g.rotation.y+=Math.atan2(Math.sin(t),Math.cos(t))*Math.min(1,dt*6);a.body.position.y=Math.abs(Math.sin(now/220))*.12}
+    else walk(a,d?dx/d:0,d?dz/d:0,d>.4?1.8:0,dt);
+  });
+}
+
+// pullik qavatlar: sotib olinganigacha shift yopiq, yuqorisi umuman ko'rinmaydi
+let floors=Math.max(1,Math.min(FLOORS,Math.floor(Number(new URLSearchParams(location.search).get('floors'))||1)));
+const lid=box(HX*2,.2,HZ*2,'#d8c6c4',0,UP-.3,0);lid.material.emissive.set('#3a2c30');lid.castShadow=false;
+const lidTrim=Array.from({length:9},(_,i)=>box(HX*2,.25,.5,'#f3e3d3',0,UP-.5,-HZ+8+i*8));
+const TEASE=['',"🔒 2-qavatda yulduzlar osmoni va tilak oyi bor. Botda oching!","🔒 3-qavatda ulkan tort va shamlar kutyapti. Botda oching!","🔒 4-qavatda gulli arka va sirli uzuk bor. Botda oching!"];
+function setFloors(n){
+  floors=n;const open_=n>=FLOORS;
+  lid.visible=!open_;lid.position.y=UP*n-.3;
+  lidTrim.forEach(t=>{t.visible=!open_;t.position.y=UP*n-.5});
+  signMesh.position.y=open_?HY-1.8:UP-.75;signMesh.scale.y=open_?1:.5;
+  hearts.forEach(h=>h.g.visible=h.y<UP*n&&!h.got);
+}
+
+// har bir qavatning o'z mavzusi va o'yini
+const glow=c=>new T.MeshBasicMaterial({color:c});
+const lit=(geo,c,x,y,z,p)=>{const o=add(geo,glow(c),x,y,z,p);o.castShadow=o.receiveShadow=false;return o};
+const spots=[];
+const floorName=(text,k)=>{const t=canvasTex(1024,160,g=>{g.fillStyle='#ffe9a8';g.font='bold 76px system-ui';g.textAlign='center';g.fillText(text,512,105)});
+  [[-HX+.35,Math.PI/2],[HX-.35,-Math.PI/2]].forEach(([x,r])=>{const m=add(new T.PlaneGeometry(14,2.2),new T.MeshBasicMaterial({map:t,transparent:true}),x,UP*k+7.2,-4);m.rotation.y=r;m.castShadow=m.receiveShadow=false})};
+floorName('✨ Yulduzlar qavati',1);floorName('🍰 Shirinlik qafesi',2);floorName("💍 Orzular qavati",3);
+// 2-qavat: yulduzlar, sayyoralar, oy
+const starG=new T.OctahedronGeometry(.16);
+const stars=Array.from({length:90},(_,i)=>{const side=i%3,u=(i*37)%90/90;
+  const x=side===0?-HX+1+(i%5)*1.2:side===1?HX-1-(i%5)*1.2:-18+u*36,z=side===2?-HZ+1+(i%5):-32+u*44;
+  return lit(starG,i%4?'#fff3b0':'#bfe4ff',x,UP+3+(i*7)%40/10,z)});
+const planets=[['#f2a65a',-9,-12,1.5],['#6fb7ff',8,0,1.1],['#c79bff',-6,14,.9],['#ff8fab',10,-24,1.3]].map(([c,x,z,r])=>{
+  const o=orb(c,x,UP+4,z,r,r,r);o.material.emissive.set(c);o.material.emissiveIntensity=.35;
+  const ring=add(new T.TorusGeometry(1.6,.05,8,40),mat('#ffe9a8'),0,0,0,o);ring.rotation.x=1.2;return o});
+const MOON={x:-22.5,z:-36.5};
+lit(new T.TorusGeometry(1.5,.45,12,40,Math.PI*1.25),'#ffe27a',MOON.x,UP+2,MOON.z).rotation.z=Math.PI*.72;
+const shoot=lit(ball,'#ffffff',0,UP+6,-10);shoot.scale.setScalar(.25);shoot.visible=false;
+let shootAt=0;
+spots.push({...MOON,level:1,label:'🌠 Tilak tilash',run:()=>panel("Tilagingizni yozing, yulduz uchganda amalga oshsin",{area:'',ok:'Tilak tilash',onOk:text=>{
+  if(!text){$('ptext').textContent="Avval tilagingizni yozing";return}
+  closePanel("🌠 Tilagingiz yulduzlarga yuborildi");shootAt=performance.now();send({t:'fx',k:'star'});
+}})});
+// 3-qavat: ulkan tort, shamlar, stolchalar
+const CAKE={x:22.5,z:-36.5},Y3=UP*2;
+[[2,1,'#f7c6d9'],[1.45,.9,'#fff1dc'],[.95,.8,'#c98a5e']].reduce((y,[r,h,c])=>{
+  add(new T.CylinderGeometry(r,r,h,32),mat(c,.5),CAKE.x,y+h/2,CAKE.z);
+  for(let i=0;i<14;i++)orb('#ff5c8a',CAKE.x+Math.cos(i*.449)*r,y+h,CAKE.z+Math.sin(i*.449)*r,.14,.14,.14);return y+h},Y3);
+const flames=Array.from({length:7},(_,i)=>{const x=CAKE.x+(i?Math.cos(i*1.047)*.6:0),z=CAKE.z+(i?Math.sin(i*1.047)*.6:0);
+  box(.07,.5,.07,'#9be7ff',x,Y3+2.95,z);const f=lit(ball,'#ffb52e',x,Y3+3.32,z);f.scale.set(.09,.17,.09);return f});
+[-24,24].forEach(x=>[-22,-10,2].forEach(z=>{
+  add(new T.CylinderGeometry(.9,.9,.12,24),mat('#f7c6d9'),x,Y3+1.1,z);box(.2,1.1,.2,'#d9a441',x,Y3+.55,z);
+  add(new T.ConeGeometry(.25,.7,16),mat('#d9a066'),x,Y3+1.5,z).rotation.z=Math.PI;orb('#ff9fbf',x,Y3+1.95,z,.3,.3,.3);orb('#fff1dc',x,Y3+2.3,z,.24,.24,.24);
+}));
+let blownAt=-1e9;
+function blow(){blownAt=performance.now();playPiano();$('hint').textContent="🎂 Puf! Tilagingiz amalga oshsin";act(me,'dance')}
+spots.push({...CAKE,level:2,label:'🎂 Shamlarni puflash',run:()=>{blow();send({t:'fx',k:'cake'})}});
+// 4-qavat: gulli arka va uzuk
+const ARCH={x:-17,z:-36.5},Y4=UP*3;
+for(let i=0;i<=26;i++){const a=Math.PI*i/26,x=ARCH.x+Math.cos(a)*2.4,y=Y4+1.6+Math.sin(a)*3;
+  orb('#3d8a45',x,y,ARCH.z,.3,.3,.3);rose3d(['#ff6f9a','#fff0f4','#d81e4c'][i%3],x,y+.1,ARCH.z+.3,1.5).rotation.x=1.2}
+[-2.4,2.4].forEach(dx=>box(.35,1.6,.35,'#f3e3d3',ARCH.x+dx,Y4+.8,ARCH.z));
+box(.9,1.2,.9,'#fff6ea',ARCH.x,Y4+.6,ARCH.z);
+const ring=add(new T.TorusGeometry(.35,.09,16,40),mat('#ffd166',.15,.9),ARCH.x,Y4+1.9,ARCH.z);
+const gem=add(new T.OctahedronGeometry(.2),mat('#dff6ff',.05,.6),ARCH.x,Y4+2.35,ARCH.z);gem.material.emissive.set('#4a7a99');
+[-23,23].forEach(x=>[-24,-8,8].forEach(z=>{for(let i=0;i<5;i++)rose3d(['#d81e4c','#ff6f9a','#fff0f4'][i%3],x+Math.cos(i*1.256)*.5,Y4+1.3,z+Math.sin(i*1.256)*.5,1.7);box(.8,1,.8,'#d9a441',x,Y4+.5,z)}));
+const works=[-12,0,12].map((x,n)=>{const g=new T.Group();g.position.set(x,Y4+4.5,-10-n*6);g.visible=false;scene.add(g);
+  for(let i=0;i<24;i++){const y=1-2*(i+.5)/24,r=Math.sqrt(1-y*y);lit(ball,['#ff5c8a','#ffd166','#7fd1ff'][(i+n)%3],Math.cos(i*2.4)*r,y,Math.sin(i*2.4)*r,g).scale.setScalar(.09)}return g});
+let worksAt=-1e9;
+let ringText="Sen bilan har bir kun bayram ❤";try{if(new URLSearchParams(location.search).get('role')!=='guest')ringText=localStorage.getItem('muzeyUzuk')||ringText}catch(e){}
+function openRing(){
+  worksAt=performance.now();send({t:'fx',k:'ring'});
+  const edit=guest?{}:{ok:"So'zlarni o'zgartirish",onOk:()=>panel("Uzuk ochilganda ko'rinadigan so'zlar",{area:ringText,ok:'Saqlash',onOk:text=>{
+    if(!text)return;ringText=text;try{localStorage.setItem('muzeyUzuk',text)}catch(e){}send({t:'ring',text});closePanel("💍 Saqlandi");
+  }})};
+  panel(`💍 ${ringText}`,edit);
+}
+spots.push({...ARCH,level:3,label:'💍 Uzukni ochish',run:openRing});
+function themes(now){
+  stars.forEach((o,i)=>o.scale.setScalar(.7+Math.sin(now/300+i)*.35));
+  planets.forEach((o,i)=>{o.position.y=UP+4+Math.sin(now/900+i*2)*.6;o.rotation.y=now/1500});
+  const k=(now-shootAt)/2000;shoot.visible=shootAt>0&&k<1;if(shoot.visible)shoot.position.set(-20+k*40,UP+7-k*3,-10);
+  flames.forEach((f,i)=>{f.visible=now-blownAt>6000;f.scale.y=.17+Math.sin(now/90+i*2)*.03});
+  ring.rotation.y=now/700;gem.rotation.y=-now/500;
+  works.forEach((g,i)=>{const t=(now-worksAt)/1000,u=(t+i/3)%1;g.visible=t<6;g.scale.setScalar(.3+u*3.5)});
+}
+setFloors(floors);
 
 // boshqaruv
 const stick={x:0,y:0},keys={};let yaw=0,pitch=0,drag=null;
@@ -563,7 +729,7 @@ function size(){const w=cv.clientWidth,h=cv.clientHeight;ren.setSize(w,h,false);
 addEventListener('resize',size);size();
 
 const trail=[];
-let last=performance.now(),near=null,nearGift=false,nearChest=false,nearPiano=false;
+let last=performance.now(),near=null,nearGift=false,nearChest=false,nearPiano=false,spot=null;
 const eye=new T.Vector3();
 function tick(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
@@ -571,7 +737,7 @@ function tick(now){
   yaw+=(k('ArrowLeft')-k('ArrowRight'))*2*dt;
   let x=stick.x+k('KeyD')-k('KeyA'),y=stick.y+k('KeyS')+k('ArrowDown')-k('KeyW')-k('ArrowUp');
   const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}
-  if(!$('view').hidden||!$('panel').hidden)x=y=0;
+  if(!$('view').hidden||!$('panel').hidden||ride!==null)x=y=0;
   const c=Math.cos(yaw),s=Math.sin(yaw),dx=x*c+y*s,dz=-x*s+y*c,len=Math.hypot(dx,dz);
   walk(me,len?dx/len:0,len?dz/len:0,len*8,dt);
   // juftning pandasi: uning telefonidan kelgan joyga yuradi
@@ -585,6 +751,9 @@ function tick(now){
   if(now-sent>80){sent=now;send({t:'pos',x:p.x,y:p.y,z:p.z,h:hall,o:outfit})}
   me.arms.forEach(x=>x.rotation.z=0);pal.arms.forEach(x=>x.rotation.z=0);
   extras(now,dt);
+  themes(now);
+  roam(now,dt);
+  lift(dt);
   // mushukcha pandaning izidan yuradi, shuning uchun zinada ham ergashadi
   const last_=trail[trail.length-1];
   if(!last_||Math.hypot(p.x-last_.x,p.z-last_.z)>.3){trail.push({x:p.x,y:p.y,z:p.z});if(trail.length>9)trail.shift()}
@@ -602,7 +771,8 @@ function tick(now){
   if(c)dist=Math.min(dist,((c>0?HZ+GD-.6:-HZ+.6)-p.z)/c); // old devor orqadan ko'rinmaydi
   dist=Math.max(.5,dist);
   let high=p.y+Math.max(2.2,5.2+pitch*4);
-  if(p.y<1&&(Math.abs(p.x)>HX-GAL||p.z<-HZ+GAL))high=Math.min(high,UP-.8); // ayvon tagida
+  if(p.y<UP*(FLOORS-1)-1&&(Math.abs(p.x)>HX-GAL||p.z<-HZ+GAL))high=Math.min(high,p.y+UP-.8); // ayvon tagida
+  if(floors<FLOORS)high=Math.min(high,UP*floors-.9);
   eye.set(p.x+s*dist,high,p.z+c*dist);
   cam.position.lerp(eye,Math.min(1,dt*10));
   cam.lookAt(p.x-s*3,p.y+2.4-pitch*3,p.z-c*3);
@@ -617,7 +787,9 @@ function tick(now){
     sparks.forEach((g,i)=>{const k=(now/1400+i/3)%1;g.scale.setScalar(.2+k*3);g.visible=k<.8});
   }
   frames.forEach(f=>f.rim.material.color.set(f===near?'#fff0a0':'#d9a441'));
-  $('act').hidden=!near&&!nearGift&&!nearChest&&!nearPiano;
+  spot=!near&&!nearGift&&!nearChest&&!nearPiano?spots.find(q=>q.level<floors&&Math.abs(p.y-UP*q.level)<1&&Math.hypot(q.x-p.x,q.z-p.z)<3.6):null;
+  $('act').hidden=!near&&!nearGift&&!nearChest&&!nearPiano&&!spot;
+  if(spot)$('act').textContent=spot.label;
   if(nearPiano)$('act').textContent='🎹 Royal chalish';
   if(nearChest)$('act').textContent='🔮 Vaqt kapsulasi';
   if(nearGift)$('act').textContent="🎁 Sovg'ani ochish";
@@ -630,19 +802,21 @@ function send(msg){if(conn&&conn.open)conn.send(msg)}
 function link(c){
   if(conn&&conn.open){c.close();return} // xonada faqat ikki kishi
   conn=c;
-  c.on('open',()=>{$('hint').textContent="Juftingiz shu yerda 💞";if(!guest){Object.entries(store).forEach(([k,d])=>send({t:'photo',k:+k,d}));if(gift)send({t:'gift',gift});if(capsule)send({t:'capsule',capsule});if(day)send({t:'day',day});Object.entries(voices).forEach(([k,d])=>send({t:'voice',k:+k,d}))}});
+  c.on('open',()=>{$('hint').textContent="Juftingiz shu yerda 💞";if(!guest){Object.entries(store).forEach(([k,d])=>send({t:'photo',k:+k,d}));if(gift)send({t:'gift',gift});send({t:'ring',text:ringText});if(capsule)send({t:'capsule',capsule});if(day)send({t:'day',day});Object.entries(voices).forEach(([k,d])=>send({t:'voice',k:+k,d}))}});
   c.on('data',m=>{
     const g=m.gift;
     if(m.t==='gift'&&guest&&g&&Number.isFinite(g.x)&&Number.isFinite(g.z)){gift={x:g.x,y:Number(g.y)||0,z:g.z,h:g.h?1:0,text:String(g.text).slice(0,500)};$('hint').textContent="Siz uchun sovg'a yashirilgan 🎁 Toping!"}
     else if(m.t==='heart'&&Number.isInteger(m.i))take(m.i);
     else if(m.t==='act'&&['hug','dance','rose'].includes(m.a))act(pal,m.a);
+    else if(m.t==='fx'){if(m.k==='star')shootAt=performance.now();if(m.k==='cake')blow();if(m.k==='ring')worksAt=performance.now()}
+    else if(m.t==='ring'&&guest)ringText=String(m.text).slice(0,500);
     else if(m.t==='capsule'&&m.capsule&&/^\d{4}-\d\d-\d\d$/.test(m.capsule.date)){capsule={date:m.capsule.date,text:String(m.capsule.text).slice(0,500)};save('muzeyKapsula',capsule)}
     else if(m.t==='day'&&/^\d{4}-\d\d-\d\d$/.test(m.day)){day=m.day;save('muzeyKun',day)}
-    else if(m.t==='voice'&&Number.isInteger(m.k)&&m.k>=0&&m.k<64&&/^data:(audio|video)\//.test(m.d)){voices[m.k]=m.d;save('muzeyOvoz',voices)}
+    else if(m.t==='voice'&&Number.isInteger(m.k)&&m.k>=0&&m.k<128&&/^data:(audio|video)\//.test(m.d)){voices[m.k]=m.d;save('muzeyOvoz',voices)}
     else if(m.t==='pos'&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&Number.isFinite(m.z)){
       if(!mate)pal.g.position.set(m.x,m.y,m.z);
       mate=m;if(Number.isInteger(m.o)&&m.o>=0&&m.o<WEAR.length)dress(pal,m.o);
-    }else if(m.t==='photo'&&Number.isInteger(m.k)&&m.k>=0&&m.k<64&&String(m.d).startsWith('data:image/')){
+    }else if(m.t==='photo'&&Number.isInteger(m.k)&&m.k>=0&&m.k<128&&String(m.d).startsWith('data:image/')){
       store[m.k]=m.d;frames.forEach(f=>{if(keyOf(hall,f.i)===m.k)show(f.i)});
       try{if(!guest)localStorage.setItem('muzey',JSON.stringify(store))}catch(e){}
     }
@@ -741,7 +915,7 @@ $('rec').onclick=async()=>{
 $('voiceFile').onclick=()=>$('afile').click();
 $('afile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)keepVoice(slot,f)};
 $('pclose').onclick=()=>$('panel').hidden=true;
-$('act').onclick=()=>{if(nearGift)return panel(gift.text);if(nearChest)return openCapsule();if(nearPiano)return playPiano();if(!near)return;slotFrame=near.i;slot=keyOf(hall,near.i);joyEnd();if(near.src){$('big').src=near.src;showVoice();$('view').hidden=false}else $('file').click()};
+$('act').onclick=()=>{if(nearGift)return panel(gift.text);if(nearChest)return openCapsule();if(nearPiano)return playPiano();if(spot)return spot.run();if(!near)return;slotFrame=near.i;slot=keyOf(hall,near.i);joyEnd();if(near.src){$('big').src=near.src;showVoice();$('view').hidden=false}else $('file').click()};
 $('change').onclick=()=>$('file').click();
 $('close').onclick=()=>{if(recorder)recorder.stop();$('voice').pause();$('view').hidden=true};
 $('file').onchange=e=>{
