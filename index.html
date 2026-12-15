@@ -32,7 +32,7 @@ header b{font-size:18px}header div{font-size:13px}
 </style>
 <canvas id="c" aria-label="Muzey zali"></canvas>
 <header><b>SenUchun muzeyi</b><div id="hint">Joystik bilan yuring. To'rdagi oltin lift yuqoriga olib chiqadi</div></header>
-<div id="top"><button id="musicBtn">🎵 Musiqa</button><button id="menuBtn">☰ Menyu</button><div id="menu" hidden><button id="dayBtn">🎉 Maxsus kun</button><button id="hallBtn"></button><button id="petBtn"></button><button id="giftBtn">🎁 Sovg'a yashirish</button><button id="wearBtn">👗 Kiyim</button><button id="skyBtn">🌙 Kecha / kunduz</button><button id="testBtn">Sinov: hammasini ochish</button></div></div>
+<div id="top"><button id="musicBtn">🎵 Musiqa</button><button id="menuBtn">☰ Menyu</button><div id="menu" hidden><button id="dayBtn">🎉 Maxsus kun</button><button id="petBtn"></button><button id="giftBtn">🎁 Sovg'a yashirish</button><button id="wearBtn">👗 Kiyim</button><button id="skyBtn">🌙 Kecha / kunduz</button><button id="testBtn">Sinov: hammasini ochish</button></div></div>
 <div id="joy" aria-label="Joystik"><div id="knob"></div></div>
 <button id="act" hidden></button>
 <div id="fun"><button data-a="hug" aria-label="Quchoqlash">💞</button><button data-a="dance" aria-label="Raqs">💃</button><button data-a="rose" aria-label="Gul sovg'a qilish">🌹</button></div>
@@ -386,17 +386,9 @@ let refs=Number(param)||0;
 if(refs<5)petType='cat';
 const cats=[pet(petType,-2,24)];
 function labels(){
-  $('hallBtn').textContent=refs<3?`🔒 Yangi zal: yana ${3-refs} do'st`:hall?'⬅ Asosiy zal':'✨ Yangi zal';
   $('petBtn').textContent=refs<5?`🔒 Hayvoncha: yana ${5-refs} do'st`:`🐾 ${PETS[petType][0]}`;
   $('testBtn').hidden=param!==null||refs>=5;
 }
-$('hallBtn').onclick=()=>{
-  if(refs<3){$('hint').textContent="Botda /referal bosib, do'stlarni taklif qiling";return}
-  hall=1-hall;
-  walls.forEach(m=>m.color.set(hall?'#7fc4e0':'#ffffff'));
-  signMesh.material.map=signText(hall?'Orzularimiz ✨':'Bizning xotiralar ❤');
-  frames.forEach(f=>show(f.i));labels();
-};
 $('petBtn').onclick=()=>{
   if(refs<5){$('hint').textContent="Botda /referal bosib, do'stlarni taklif qiling";return}
   const keys=Object.keys(PETS);petType=keys[(keys.indexOf(petType)+1)%keys.length];
