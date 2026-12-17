@@ -731,7 +731,7 @@ function tick(now){
   const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}
   if(!$('view').hidden||!$('panel').hidden||ride!==null)x=y=0;
   const c=Math.cos(yaw),s=Math.sin(yaw),dx=x*c+y*s,dz=-x*s+y*c,len=Math.hypot(dx,dz);
-  walk(me,len?dx/len:0,len?dz/len:0,len*8,dt);
+  walk(me,len?dx/len:0,len?dz/len:0,len*4.5,dt);
   // juftning pandasi: uning telefonidan kelgan joyga yuradi
   const p=me.g.position;
   if(mate){
